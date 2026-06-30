@@ -1,0 +1,33 @@
+# LAB 4 — TODO: створи Deployment для фронтенду (Nginx)
+#
+# Підказки:
+# - Спочатку збілдити фронт:
+#     cd ../../frontend
+#     npm install && npm run build
+# - Побудувати Docker образ:
+#     eval $(minikube docker-env)
+#     docker build -t courses-frontend:latest ../../frontend
+# - image: courses-frontend:latest, imagePullPolicy: Never
+# - Nginx слухає на порту 80
+#
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: frontend
+#   namespace: courses
+# spec:
+#   replicas: 1
+#   selector:
+#     matchLabels:
+#       app: frontend
+#   template:
+#     metadata:
+#       labels:
+#         app: frontend
+#     spec:
+#       containers:
+#         - name: frontend
+#           image: courses-frontend:latest
+#           imagePullPolicy: Never
+#           ports:
+#             - containerPort: 80

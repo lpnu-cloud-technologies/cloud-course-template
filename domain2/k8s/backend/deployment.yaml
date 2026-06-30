@@ -1,0 +1,44 @@
+# LAB 3 — TODO: створи Deployment для бекенду
+#
+# Підказки:
+# - image: використай локальний образ з minikube:
+#     eval $(minikube docker-env)
+#     docker build -t courses-api:latest ../../app
+# - imagePullPolicy: Never  (щоб використати локальний образ)
+# - env: DATABASE_URL береться з Secret (secretKeyRef)
+# - readinessProbe: GET /health
+# - replicas: 1
+#
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: backend
+#   namespace: courses
+# spec:
+#   replicas: 1
+#   selector:
+#     matchLabels:
+#       app: backend
+#   template:
+#     metadata:
+#       labels:
+#         app: backend
+#     spec:
+#       containers:
+#         - name: backend
+#           image: courses-api:latest
+#           imagePullPolicy: Never
+#           ports:
+#             - containerPort: 3000
+#           env:
+#             - name: DATABASE_URL
+#               valueFrom:
+#                 secretKeyRef:
+#                   name: postgres-secret
+#                   key: DATABASE_URL
+#           readinessProbe:
+#             httpGet:
+#               path: /health
+#               port: 3000
+#             initialDelaySeconds: 5
+#             periodSeconds: 10

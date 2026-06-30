@@ -1,0 +1,66 @@
+name: Domain 2 — Kubernetes CI
+
+on:
+  pull_request:
+    paths:
+      - 'domain2/k8s/**'
+
+jobs:
+  kubeconform:
+    name: Validate manifests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kubeconform
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz \
+            | tar xz && sudo mv kubeconform /usr/local/bin/
+
+      - name: kubeconform
+        run: |
+          find domain2/k8s -name '*.yaml' ! -name 'secret.yaml' \
+            | xargs kubeconform -strict -summary
+
+  deploy-test:
+    name: Deploy to kind cluster
+    runs-on: ubuntu-latest
+    needs: kubeconform
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: ci
+
+      - name: Enable ingress controller
+        run: |
+          kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+          kubectl wait --namespace ingress-nginx \
+            --for=condition=ready pod \
+            --selector=app.kubernetes.io/component=controller \
+            --timeout=90s
+
+      - name: Apply manifests (skip secret)
+        run: |
+          find domain2/k8s -name '*.yaml' ! -name 'secret.yaml' \
+            | sort | xargs -I{} kubectl apply -f {}
+
+      - name: Create secret from CI env
+        run: |
+          kubectl create secret generic postgres-secret \
+            --namespace=courses \
+            --from-literal=POSTGRES_USER=ci \
+            --from-literal=POSTGRES_PASSWORD=ci \
+            --from-literal=POSTGRES_DB=courses \
+            --from-literal=DATABASE_URL=postgresql://ci:ci@postgres:5432/courses
+
+      - name: Wait for pods
+        run: |
+          kubectl wait --namespace=courses \
+            --for=condition=ready pod \
+            --selector=app=backend \
+            --timeout=120s

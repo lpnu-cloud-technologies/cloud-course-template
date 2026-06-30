@@ -1,0 +1,27 @@
+# Terraform
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.backup
+**/.terraform.lock.hcl
+**/terraform.tfvars
+**/override.tf
+**/override.tf.json
+
+# Lambda build artifacts
+domain1/lambdas/**/node_modules/
+domain1/lambdas/**/*.zip
+
+# Kubernetes secrets (never commit real credentials)
+domain2/k8s/secret.yaml
+
+# Node
+domain2/app/node_modules/
+domain2/frontend/node_modules/
+domain2/frontend/build/
+
+# macOS
+.DS_Store
+
+# env files
+.env
+.env.local

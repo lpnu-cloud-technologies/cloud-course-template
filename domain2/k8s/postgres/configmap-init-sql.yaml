@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-sql
+  namespace: courses
+data:
+  init.sql: |
+    CREATE TABLE IF NOT EXISTS authors (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      "firstName" VARCHAR(255) NOT NULL,
+      "lastName"  VARCHAR(255) NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS courses (
+      id       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      title    VARCHAR(255) NOT NULL,
+      "authorId" UUID NOT NULL REFERENCES authors(id) ON DELETE CASCADE,
+      category VARCHAR(255),
+      length   VARCHAR(50)
+    );

@@ -1,0 +1,49 @@
+# LAB 3 — TODO: створи StatefulSet для PostgreSQL
+#
+# Підказки:
+# - image: postgres:16-alpine
+# - env змінні беруться з Secret (secretKeyRef): POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB
+# - init.sql монтується з ConfigMap postgres-init-sql в /docker-entrypoint-initdb.d/
+# - дані зберігаються на PersistentVolumeClaim в /var/lib/postgresql/data
+# - readinessProbe: pg_isready -U $(POSTGRES_USER)
+#
+# apiVersion: apps/v1
+# kind: StatefulSet
+# metadata:
+#   name: postgres
+#   namespace: courses
+# spec:
+#   serviceName: postgres
+#   replicas: 1
+#   selector:
+#     matchLabels:
+#       app: postgres
+#   template:
+#     metadata:
+#       labels:
+#         app: postgres
+#     spec:
+#       containers:
+#         - name: postgres
+#           image: postgres:16-alpine
+#           ports:
+#             - containerPort: 5432
+#           env:
+#             - name: POSTGRES_USER
+#               valueFrom:
+#                 secretKeyRef:
+#                   name: postgres-secret
+#                   key: POSTGRES_USER
+#             # ... POSTGRES_PASSWORD, POSTGRES_DB
+#           volumeMounts:
+#             - name: data
+#               mountPath: /var/lib/postgresql/data
+#             - name: init-sql
+#               mountPath: /docker-entrypoint-initdb.d
+#       volumes:
+#         - name: init-sql
+#           configMap:
+#             name: postgres-init-sql
+#         - name: data
+#           persistentVolumeClaim:
+#             claimName: postgres-pvc

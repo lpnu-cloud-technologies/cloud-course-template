@@ -1,0 +1,13 @@
+# LAB 3 — TODO: створи PersistentVolumeClaim для PostgreSQL
+#
+# apiVersion: v1
+# kind: PersistentVolumeClaim
+# metadata:
+#   name: postgres-pvc
+#   namespace: courses
+# spec:
+#   accessModes:
+#     - ReadWriteOnce
+#   resources:
+#     requests:
+#       storage: 1Gi

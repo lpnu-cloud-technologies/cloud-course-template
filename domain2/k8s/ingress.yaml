@@ -1,0 +1,40 @@
+# LAB 4 — TODO: створи Ingress для роутингу трафіку
+#
+# Перед застосуванням:
+#   minikube addons enable ingress
+#   minikube ip  # запиши IP
+#   sudo sh -c 'echo "<MINIKUBE_IP> courses.local" >> /etc/hosts'
+#
+# Після застосування відкрий: http://courses.local
+#
+# Роутинг:
+#   courses.local/         → frontend:80
+#   courses.local/api/     → backend:3000 (strip /api prefix)
+#
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: courses-ingress
+#   namespace: courses
+#   annotations:
+#     nginx.ingress.kubernetes.io/rewrite-target: /$2
+# spec:
+#   ingressClassName: nginx
+#   rules:
+#     - host: courses.local
+#       http:
+#         paths:
+#           - path: /api(/|$)(.*)
+#             pathType: ImplementationSpecific
+#             backend:
+#               service:
+#                 name: backend
+#                 port:
+#                   number: 3000
+#           - path: /
+#             pathType: Prefix
+#             backend:
+#               service:
+#                 name: frontend
+#                 port:
+#                   number: 80

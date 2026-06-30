@@ -1,0 +1,7 @@
+# Скопіюй цей файл в terraform.tfvars і заповни своїми значеннями.
+# terraform.tfvars додано в .gitignore — не комітити!
+
+namespace          = "lpnu"
+stage              = "dev"
+environment        = "2026"
+sns_email_endpoint = "your.email@lpnu.ua"
