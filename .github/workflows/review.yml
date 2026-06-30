@@ -1,0 +1,43 @@
+# TEMPLATE: PR Agent Workflow for student repositories
+#
+# Setup instructions:
+# 1. Copy this file to your student repo template as `.github/workflows/review.yml`
+# 2. Add the required secrets to your GitHub Organization:
+#    Settings → Secrets and variables → Actions
+# 3. When a student opens a Pull Request, the bot reviews their lab automatically.
+#
+# Required secrets (set by instructor at org level):
+# - GEMINI_API_KEY            — Google Gemini API key (free at aistudio.google.com)
+# - GOOGLE_CREDENTIALS_CONTENT — Google service account JSON (for Sheets access)
+# - GOOGLE_SPREADSHEET_URL    — URL of the Google Sheet with roster and results
+#
+# The bot reads grading rubrics from LAB_PROMPTS_JSON.json inside the action repo.
+# Students cannot see the rubrics — they are stored only in shakhanton/Pr-Agent-NULP.
+
+name: PR Agent for NULP
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  pr_agent_job:
+    runs-on: ubuntu-latest
+    name: Run PR Agent on every pull request
+    steps:
+      - name: pr-agent-nulp
+        uses: shakhanton/Pr-Agent-NULP@main
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_REPOSITORY: ${{ github.repository }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_CREDENTIALS_CONTENT: ${{ secrets.GOOGLE_CREDENTIALS_CONTENT }}
+          GOOGLE_SPREADSHEET_URL: ${{ secrets.GOOGLE_SPREADSHEET_URL }}
+          LAB_PATH_RULES: >-
+            {
+              "lab-1": ["domain1/terraform/main.tf", "domain1/terraform/lambda.tf", "domain1/terraform/api.tf", "domain1/terraform/iam.tf", "domain1/lambdas/"],
+              "lab-2": ["domain1/terraform/frontend.tf", "domain1/terraform/cloudwatch.tf", "domain1/terraform/notifications.tf"],
+              "lab-3": ["domain2/k8s/postgres/", "domain2/k8s/backend/", "domain2/k8s/secret.yaml"],
+              "lab-4": ["domain2/k8s/frontend/", "domain2/k8s/ingress.yaml"]
+            }
+          MAX_ATTEMPTS: "3"
